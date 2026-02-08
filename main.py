@@ -213,14 +213,10 @@ class DataLoader:
         
         # Fetch dataset from OpenML
         print("Fetching dataset from OpenML...")
-        try:
-            data = fetch_openml('shuttle', version=1, parser='auto')
-            X = data.data
-            y = data.target
-        except Exception as e:
-            print(f"Error fetching dataset: {e}")
-            print("Using synthetic data for demonstration...")
-            return DataLoader._generate_synthetic_data(max_samples, random_seed)
+        data = fetch_openml('shuttle', version=1, parser='auto')
+        X = data.data
+        y = data.target
+
         
         # Convert to numpy arrays
         if hasattr(X, 'values'):
@@ -261,34 +257,7 @@ class DataLoader:
             'n_samples': len(X),
             'label_encoder': label_encoder
         }
-    
-    @staticmethod
-    def _generate_synthetic_data(n_samples: int, random_seed: int) -> Dict:
-        """Generate synthetic data for testing when real data unavailable"""
-        np.random.seed(random_seed)
         
-        n_features = 9
-        n_classes = 7
-        
-        # Generate features with some structure
-        X = np.random.randn(n_samples, n_features)
-        
-        # Generate labels with imbalance
-        class_probs = np.array([0.786, 0.001, 0.003, 0.153, 0.057, 0.0001, 0.0002])
-        class_probs = class_probs / class_probs.sum()
-        y = np.random.choice(n_classes, size=n_samples, p=class_probs)
-        
-        print(f" Generated synthetic data: {n_samples:,} samples, {n_features} features")
-        
-        return {
-            'X': X,
-            'y': y,
-            'n_features': n_features,
-            'n_classes': n_classes,
-            'n_samples': n_samples,
-            'label_encoder': None
-        }
-    
     @staticmethod
     def prepare_train_test_split(data: Dict, 
                                  test_size: float = 0.3,
